@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181f">
+<title>Calendario Navidad</title>
+
+<!-- ================= CALENDARIO (editar aquí) =================
+     Valores admitidos en comida / cena / dormir: "ANT", "MR" o "" (sin asignar) -->
+<script id="calendario" type="application/json">
+{
+  "dias": [
+    { "fecha": "2026-12-21", "comida": "-", "cena": "MR", "dormir": "MR" },
+    { "fecha": "2026-12-22", "comida": "MR", "cena": "ANT", "dormir": "ANT" },
+    { "fecha": "2026-12-23", "comida": "ANT", "cena": "ANT", "dormir": "MR" },
+    { "fecha": "2026-12-24", "comida": "MR", "cena": "MR", "dormir": "MR" },
+    { "fecha": "2026-12-25", "comida": "ANT", "cena": "ANT", "dormir": "ANT" },
+    { "fecha": "2026-12-26", "comida": "MR", "cena": "MR", "dormir": "MR" },
+    { "fecha": "2026-12-27", "comida": "MR", "cena": "MR", "dormir": "MR" },
+    { "fecha": "2026-12-28", "comida": "MR", "cena": "MR", "dormir": "ANT" },
+    { "fecha": "2026-12-29", "comida": "ANT", "cena": "ANT", "dormir": "ANT" },
+    { "fecha": "2026-12-30", "comida": "ANT", "cena": "ANT", "dormir": "ANT" },
+    { "fecha": "2026-12-31", "comida": "ANT", "cena": "ANT", "dormir": "ANT" },
+    { "fecha": "2027-01-01", "comida": "MR", "cena": "MR", "dormir": "MR" },
+    { "fecha": "2027-01-02", "comida": "MR", "cena": "MR", "dormir": "MR" },
+    { "fecha": "2027-01-03", "comida": "ANT", "cena": "ANT", "dormir": "ANT" },
+    { "fecha": "2027-01-04", "comida": "ANT", "cena": "ANT", "dormir": "ANT" },
+    { "fecha": "2027-01-05", "comida": "MR", "cena": "MR", "dormir": "SEPARACIÓN" },
+    { "fecha": "2027-01-06", "comida": "MR", "cena": "-", "dormir": "-" }
+  ]
+}
+</script>
+
+<style>
+  :root {
+    --bg: #f4f1ea; --fg: #1b1f27; --muted: #6b7280; --card: #ffffff; --line: #e2ddd2;
+    --ant: #1f6feb; --ant-bg: #dbe8ff;
+    --mr: #c2410c; --mr-bg: #ffe4d1;
+    --none-bg: #ececec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181f; --fg: #f1f3f6; --muted: #98a2b3; --card: #1e242e; --line: #2c3441;
+      --ant: #8ab8ff; --ant-bg: #16335e;
+      --mr: #ffb088; --mr-bg: #5a2610;
+      --none-bg: #2a303b;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; }
+  .dia {
+    height: 100dvh; scroll-snap-align: start;
+    display: flex; flex-direction: column;
+    padding: max(20px, env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom));
+    max-width: 520px; margin: 0 auto;
+  }
+  .dia header { padding: 4px 4px 14px; }
+  .etiqueta { font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .fecha { color: var(--muted); font-size: 17px; margin-top: 6px; }
+  .fecha::first-letter { text-transform: uppercase; }
+  .franjas { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .franja {
+    flex: 1; border-radius: 22px; padding: 16px 20px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: var(--none-bg); color: var(--muted);
+  }
+  .franja.ANT { background: var(--ant-bg); color: var(--ant); }
+  .franja.MR  { background: var(--mr-bg);  color: var(--mr); }
+  .franja .tipo { font-size: 14px; font-weight: 700; letter-spacing: 2px; opacity: .85; }
+  .franja .quien { font-size: clamp(44px, 16vw, 76px); font-weight: 800; line-height: 1.05; }
+  .aviso { flex: 1; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 18px; padding: 24px; }
+
+  .barra {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  button {
+    font: inherit; font-weight: 700; font-size: 16px; color: var(--fg);
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    padding: 14px 22px; min-height: 48px; pointer-events: auto; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  }
+
+  #completo {
+    position: fixed; inset: 0; background: var(--bg); overflow-y: auto;
+    padding: max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  #completo[hidden] { display: none; }
+  #completo .cab {
+    position: sticky; top: 0; background: var(--bg); z-index: 1;
+    display: flex; align-items: center; justify-content: space-between; padding: 6px 0 12px;
+    max-width: 520px; margin: 0 auto;
+  }
+  #completo h2 { font-size: 24px; }
+  #completo button { box-shadow: none; padding: 10px 18px; }
+  table { width: 100%; max-width: 520px; margin: 0 auto; border-collapse: separate; border-spacing: 0 6px; }
+  th { font-size: 11px; letter-spacing: 1px; color: var(--muted); font-weight: 700; padding: 0 2px 2px; text-align: center; }
+  th:first-child { text-align: left; }
+  td { padding: 0 2px; text-align: center; }
+  td.f { text-align: left; font-size: 15px; white-space: nowrap; padding-right: 8px; }
+  td.f b { display: inline-block; min-width: 1.5em; }
+  td.f span { color: var(--muted); text-transform: capitalize; }
+  tr.hoy td.f { font-weight: 800; }
+  tr.hoy td.f::after { content: " ●"; color: var(--ant); }
+  tr.pasado { opacity: .45; }
+  .chip {
+    display: block; border-radius: 10px; padding: 9px 0; font-weight: 800; font-size: 14px;
+    background: var(--none-bg); color: var(--muted);
+  }
+  .chip.ANT { background: var(--ant-bg); color: var(--ant); }
+  .chip.MR  { background: var(--mr-bg);  color: var(--mr); }
+</style>
+</head>
+<body>
+
+<main id="vista"></main>
+
+<div class="barra"><button id="abrir">Ver calendario completo</button></div>
+
+<section id="completo" hidden>
+  <div class="cab"><h2>Calendario</h2><button id="cerrar">Cerrar</button></div>
+  <table>
+    <thead><tr><th>DÍA</th><th>COMIDA</th><th>CENA</th><th>DORMIR</th></tr></thead>
+    <tbody id="filas"></tbody>
+  </table>
+</section>
+
+<script>
+  const FRANJAS = [["comida", "COMIDA"], ["cena", "CENA"], ["dormir", "DORMIR"]];
+  const dias = JSON.parse(document.getElementById("calendario").textContent).dias;
+  const porFecha = Object.fromEntries(dias.map(d => [d.fecha, d]));
+
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const aFecha = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const largo = s => aFecha(s).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+  const quien = v => (v || "").trim().toUpperCase();
+
+  // Para probar otro día: index.html?fecha=2026-12-25
+  const param = new URLSearchParams(location.search).get("fecha");
+  const hoy = /^\d{4}-\d{2}-\d{2}$/.test(param || "") ? param : iso(new Date());
+  const m = aFecha(hoy); m.setDate(m.getDate() + 1);
+  const manana = iso(m);
+
+  function tarjeta(etiqueta, fecha) {
+    const d = porFecha[fecha];
+    const cuerpo = d
+      ? `<div class="franjas">${FRANJAS.map(([k, t]) => {
+          const q = quien(d[k]);
+          return `<div class="franja ${q}"><div class="tipo">${t}</div><div class="quien">${q || "—"}</div></div>`;
+        }).join("")}</div>`
+      : `<div class="aviso">Este día está fuera del calendario<br>(${largo(dias[0].fecha)} – ${largo(dias[dias.length - 1].fecha)})</div>`;
+    return `<section class="dia"><header><div class="etiqueta">${etiqueta}</div><div class="fecha">${largo(fecha)}</div></header>${cuerpo}</section>`;
+  }
+
+  document.getElementById("vista").innerHTML = tarjeta("HOY", hoy) + tarjeta("MAÑANA", manana);
+
+  document.getElementById("filas").innerHTML = dias.map(d => {
+    const f = aFecha(d.fecha);
+    const cls = d.fecha === hoy ? "hoy" : d.fecha < hoy ? "pasado" : "";
+    return `<tr class="${cls}"><td class="f"><b>${f.getDate()}</b> <span>${f.toLocaleDateString("es-ES", { weekday: "short", month: "short" })}</span></td>${
+      FRANJAS.map(([k]) => { const q = quien(d[k]); return `<td><span class="chip ${q}">${q || "—"}</span></td>`; }).join("")
+    }</tr>`;
+  }).join("");
+
+  const completo = document.getElementById("completo");
+  document.getElementById("abrir").onclick = () => {
+    completo.hidden = false;
+    completo.querySelector("tr.hoy")?.scrollIntoView({ block: "center" });
+  };
+  document.getElementById("cerrar").onclick = () => { completo.hidden = true; };
+</script>
+</body>
+</html>
